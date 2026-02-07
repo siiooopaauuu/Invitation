@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Envelope Animation</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffd6f0, #fbc2eb);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #envelopeContainer {
+    position: relative;
+    width: 200px;
+    height: 120px;
+    cursor: pointer;
+  }
+
+  .envelope {
+    width: 100%;
+    height: 100%;
+    background-color: #6b4cd3;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  }
+
+  .flower {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 24px;
+    z-index: 3;
+  }
+
+  .flap {
+    position: absolute;
+    width: 100%;
+    height: 50%;
+    background-color: #8a5ed3;
+    top: 0;
+    left: 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transition: transform 1s ease, top 1s ease;
+    z-index: 5;
+    transform-origin: top center;
+    animation: flapBounce 1.5s infinite alternate;
+  }
+
+  @keyframes flapBounce {
+    0% { transform: rotateX(0deg); }
+    100% { transform: rotateX(15deg); }
+  }
+
+  #paper {
+    position: absolute;
+    width: 180px;
+    height: 250px;
+    top: -250px;
+    left: 10px;
+    background: linear-gradient(135deg, #fff0f5, #ffe4f5);
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    opacity: 0;
+    transition: top 1s ease, opacity 1s ease;
+    z-index: 10;
+  }
+
+  #paper h1 {
+    margin: 0;
+    color: #d36b89;
+    transform: scale(0.8); /* start smaller */
+    transition: transform 1s ease;
+  }
+
+  #buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  #buttons button {
+    padding: 12px 30px;
+    margin: 10px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #fff;
+    font-weight: bold;
+    transition: all 0.3s;
+  }
+
+  #yesBtn { background-color: #d36b89; }
+  #noBtn { background-color: #6b4cd3; position: relative; }
+
+  #message {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #d36b89;
+    text-align: center;
+  }
+
+  .floatingItem {
+    position: absolute;
+    font-size: 24px;
+    pointer-events: none;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="envelopeContainer">
+  <div class="envelope">
+    <div class="flap" id="flap"></div>
+    <div class="flower">🌸</div>
+  </div>
+  <div id="paper">
+    <h1>Hey! Wanna be my Valentine? 💖</h1>
+    <div id="buttons">
+      <button id="yesBtn">Yes!</button>
+      <button id="noBtn">No 😢</button>
+    </div>
+    <div id="message"></div>
+  </div>
+</div>
+
+<script>
+const envelope = document.getElementById('envelopeContainer');
+const flap = document.getElementById('flap');
+const paper = document.getElementById('paper');
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const message = document.getElementById('message');
+let yesSize = 1;
+let noTries = 0;
+
+const items = ['❤️','🌸','🧸'];
+const floatingItems = [];
+
+function createFloatingItem() {
+  const item = document.createElement('div');
+  item.className = 'floatingItem';
+  item.textContent = items[Math.floor(Math.random()*items.length)];
+  const paperRect = paper.getBoundingClientRect();
+  item.style.left = paperRect.left + Math.random() * paperRect.width + 'px';
+  item.style.top = paperRect.top + Math.random() * paperRect.height + 'px';
+  const angle = Math.random() * 2 * Math.PI;
+  const radius = Math.random() * 50 + 20;
+  const speed = Math.random()*2+1;
+  floatingItems.push({el:item, angle, radius, speed});
+  document.body.appendChild(item);
+  setTimeout(()=>{ item.remove(); },8000);
+}
+
+function animateFloatingItems() {
+  floatingItems.forEach((obj)=>{
+    obj.angle += 0.02 * obj.speed;
+    obj.el.style.transform = `translate(${Math.cos(obj.angle)*obj.radius}px, ${Math.sin(obj.angle)*obj.radius}px)`;
+  });
+  requestAnimationFrame(animateFloatingItems);
+}
+
+// Envelope click → flap folds back & paper slides with text scale
+envelope.addEventListener('click', ()=>{
+  flap.style.animation = 'none'; // stop bounce
+  flap.style.transform = 'rotateX(-180deg) translateY(-50%)';
+  paper.style.top = '-120px';
+  paper.style.opacity = 1;
+
+  // Animate text scale
+  const text = paper.querySelector('h1');
+  setTimeout(() => { text.style.transform = 'scale(1)'; }, 100);
+
+  // Explosion from envelope
+  const rect = envelope.getBoundingClientRect();
+  const centerX = rect.left + rect.width/2;
+  const centerY = rect.top + rect.height/2;
+  for(let i=0;i<10;i++){
+    const item = document.createElement('div');
+    item.className = 'floatingItem';
+    item.textContent = items[Math.floor(Math.random()*items.length)];
+    item.style.left = centerX + 'px';
+    item.style.top = centerY + 'px';
+    document.body.appendChild(item);
+    setTimeout(()=>item.remove(),3000);
+  }
+
+  setInterval(createFloatingItem, 400);
+  animateFloatingItems();
+}, {once:true});
+
+// Yes click → screen change + Thank you
+yesBtn.addEventListener('click', ()=>{
+  document.body.innerHTML = `
+    <h1 style="color:#fff; text-align:center; text-shadow:2px 2px 8px #ff69b4;">Yay! You're my Valentine! 💖</h1>
+    <h2 style="color:#fff; text-align:center; text-shadow:2px 2px 5px #ff69b4;">Thank you! 💕</h2>
+  `;
+});
+
+// No click → jump + grow Yes
+noBtn.addEventListener('click', ()=>{
+  const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+  const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 100) + 50;
+  noBtn.style.position = 'absolute';
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  yesSize += 0.2;
+  yesBtn.style.transform = `scale(${yesSize})`;
+
+  const paperRect = paper.getBoundingClientRect();
+  const fx = paperRect.left + Math.random()*paperRect.width;
+  const fy = paperRect.top + Math.random()*paperRect.height;
+  const heart = document.createElement('div');
+  heart.className = 'floatingItem';
+  heart.textContent = '❤️';
+  heart.style.left = fx + 'px';
+  heart.style.top = fy + 'px';
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),3000);
+
+  noTries++;
+  if(noTries>=5){
+    noBtn.style.display='none';
+    message.textContent = "Haha, No button disappeared 😎💖";
+  }
+});
+</script>
+
+</body>
+</html>
